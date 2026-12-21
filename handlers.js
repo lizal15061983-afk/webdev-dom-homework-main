@@ -1,4 +1,5 @@
-import { comments } from './comments.js'
+import { getComments, postComment } from './api.js'
+import { comments, updateComments } from './comments.js'
 import { renderComments } from './render.js'
 import { sanitizeHtml } from './sanitize.js'
 
@@ -46,32 +47,26 @@ export const initAddCommentHandler = () => {
         const name = nameInput.value.trim()
         const text = textInput.value.trim()
 
-        if (name === '' || text === '') {
-            alert(
-                'Нельзя добавить комментарий, не указав своего имени или текста комментария!',
-            )
+        if (name.length < 3 || text.length < 3) {
+            alert('Имя и текст комментария должны содержать хотя бы 3 символа!')
             return
         }
 
-        const currentDate = new Date()
-        const day = String(currentDate.getDate()).padStart(2, '0')
-        const month = String(currentDate.getMonth() + 1).padStart(2, '0')
-        const year = String(currentDate.getFullYear()).slice(-2)
-        const hours = String(currentDate.getHours()).padStart(2, '0')
-        const minutes = String(currentDate.getMinutes()).padStart(2, '0')
-        const dateString = `${day}.${month}.${year} ${hours}:${minutes}`
-
-        comments.push({
+        postComment({
             name: sanitizeHtml(name),
-            date: dateString,
             text: sanitizeHtml(text),
-            likes: 0,
-            isLiked: false,
         })
-
-        renderComments()
-
-        nameInput.value = ''
-        textInput.value = ''
+            .then(() => {
+                return getComments()
+            })
+            .then((commentsData) => {
+                updateComments(commentsData)
+                renderComments()
+                nameInput.value = ''
+                textInput.value = ''
+            })
+            .catch((error) => {
+                alert(error.message)
+            })
     })
 }
