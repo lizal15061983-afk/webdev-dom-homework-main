@@ -11,10 +11,19 @@ export const fetchAndRenderComments = (isFirstLoad = false) => {
             '<li>Пожалуйста подождите, загружаю комментарии...</li>'
     }
 
-    return getComments().then((commentsData) => {
-        updateComments(commentsData)
-        renderComments()
-    })
+    return getComments()
+        .then((commentsData) => {
+            updateComments(commentsData)
+            renderComments()
+        })
+        .catch((error) => {
+            if (error.message === 'Failed to fetch') {
+                alert('Кажется, у вас сломался интернет, попробуйте позже')
+            } else {
+                alert(error.message)
+            }
+            commentsList.innerHTML = ''
+        })
 }
 
 fetchAndRenderComments(true)

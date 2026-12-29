@@ -15,7 +15,12 @@ export const getComments = () => {
     return fetch(host, {
         method: 'GET',
     })
-        .then((response) => response.json())
+        .then((response) => {
+            if (response.status === 500) {
+                throw new Error('Сервер сломался, попробуй позже')
+            }
+            return response.json()
+        })
         .then((responseData) => {
             return responseData.comments.map((comment) => {
                 return {
@@ -35,10 +40,16 @@ export const postComment = ({ name, text }) => {
         body: JSON.stringify({
             name,
             text,
+            // forceError: true, // Раскомментируй на время проверки 500-й ошибки!
         }),
     }).then((response) => {
         if (response.status === 400) {
-            throw new Error('Имя и текст должны содержать хотя бы 3 символsа')
+            throw new Error(
+                'Имя и комментарий должны быть не короче 3 символов',
+            )
+        }
+        if (response.status === 500) {
+            throw new Error('Сервер сломался, попробуй позже')
         }
         return response.json()
     })

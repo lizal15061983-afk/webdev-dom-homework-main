@@ -65,8 +65,10 @@ export const initAddCommentHandler = () => {
         const text = textInput.value.trim()
 
         if (name.length < 3 || text.length < 3) {
-            alert('Имя и текст комментария должны содержать хотя бы 3 символа!')
-            return
+            if (name.length < 3 || text.length < 3) {
+                alert('Имя и комментарий должны быть не короче 3 символов')
+                return
+            }
         }
 
         addForm.style.display = 'none'
@@ -84,8 +86,13 @@ export const initAddCommentHandler = () => {
                 textInput.value = ''
             })
             .catch((error) => {
-                alert(error.message)
+                if (error.message === 'Failed to fetch') {
+                    alert('Кажется, у вас сломался интернет, попробуйте позже')
+                } else {
+                    alert(error.message)
+                }
             })
+
             .finally(() => {
                 addForm.style.display = 'flex'
                 formLoading.style.display = 'none'
